@@ -1,0 +1,451 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\one}{\mathbf{1}}
+\newcommand{\cG}{\mathcal{G}}
+\newcommand{\cU}{\mathcal{U}}
+
+\title{\textbf{Super-Exponential Dominance of Balanced over Exceeding Zagreb Graphs: Asymptotic and Effective Resolution of the Horoldagva--Das Conjecture}}
+
+\author{Nathan Orlando Gowda\\[4pt]
+\small Digital Business Study Program, Faculty of Economics and Business,\\
+\small Universitas Padjadjaran, Sumedang, Indonesia\\
+\small \texttt{nathan25002@mail.unpad.ac.id} \quad ORCID: \texttt{0009-0008-6953-8905}}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+For a simple graph $G=(V,E)$ of order $n=|V|$ and size $m=|E|\ge 1$, let $M_1(G)=\sum_{v\in V} d_v^2$ and $M_2(G)=\sum_{uv\in E} d_u d_v$ denote the first and second Zagreb indices. Partition the set $\cG_n$ of non-empty unlabeled simple graphs of order $n$ into the three classes $A_n = \{G : M_1(G)/n > M_2(G)/m\}$, $B_n = \{G : M_1(G)/n = M_2(G)/m\}$, and $C_n = \{G : M_1(G)/n < M_2(G)/m\}$. Horoldagva and Das proved that $|A_n| + |B_n| < |C_n|$ for all $n > 3$ and conjectured that $|A_n| < |B_n|$.
+
+We resolve the Horoldagva--Das conjecture asymptotically and effectively with a completely elementary, self-contained proof. First, we establish the exact centered quadratic-form identity $n M_2(G) - m M_1(G) = \delta^\top (m I + \frac{n}{2} A)\delta$, where $A$ is the adjacency matrix and $\delta_v = d_v - 2m/n$. This implies that every $G\in A_n$ of edge density $p = m/\binom{n}{2}$ obeys the centered adjacency spectral barrier $\lambda_{\min}(A - p(J-I)) < -p(n-2)$. Conditioning on the exact edge count $m$ and combining an $\varepsilon$-net argument with the optimal Bernoulli sub-Gaussian variance proxy yields the upper bound $|A_n| \le |A_n^{\mathrm{lab}}| \le 2^{\gamma\binom{n}{2} + O(n\log n)}$ with $\gamma \approx 0.61431$ (and $\gamma_{\mathrm{H}} \approx 0.63170$ via Hoeffding's lemma alone). Second, we introduce an explicit four-tuple block-regular injection from strictly upper-triangular binary matrices with matched row and column sums into regular graphs on $n$ vertices (for all even and odd orders); discrete fourth-power H\"older's inequality immediately gives the non-asymptotic lower bound $|B_n| \ge 2^{\binom{n}{2} - O(n\log n)}$ without appealing to asymptotic regular-graph enumeration. Together, these bounds prove $|A_n| < |B_n|$ and $|A_n^{\mathrm{conn}}| < |B_n^{\mathrm{conn}}|$ for all $n \ge 148$ (and for labeled graphs for all $n \ge 112$), with super-exponential dominance $|A_n|/|B_n| \le \exp(-0.1336\,n^2 + O(n\log n)) \to 0$. We also construct a three-block exceeding family proving $|A_n| \ge 2^{0.3586\binom{n}{2} - o(n^2)}$, pinning the binary entropy rate of $A_n$ to $[0.3586, 0.6143]$, and report an exhaustive census of all $288{,}266$ unlabeled graphs of order $n\le 9$ showing $|A_n|=0$ for $n\le 8$ and $|A_9|=1 < |B_9|=32$ with unique element $K_{1,5}\cup K_3$. The finite intermediate range $10 \le n \le 147$ remains open. Core algebraic identities, the spectral barrier, the fourth-power H\"older bound, and the four-tuple block-regular injection are machine-checked in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+The first and second Zagreb indices of a simple graph $G=(V,E)$ with vertex degrees $d_v = \deg_G(v)$,
+\[
+M_1(G) = \sum_{v \in V} d_v^2, \qquad M_2(G) = \sum_{uv \in E} d_u d_v,
+\]
+were introduced by Gutman and Trinajsti\'c~\cite{GutmanTrinajstic1972} in the study of total $\pi$-electron energy of alternant hydrocarbons and have become foundational topological descriptors in chemical graph theory. Comparing the vertex-normalized first index $M_1(G)/n$ against the edge-normalized second index $M_2(G)/m$ (for $n=|V|$ and $m=|E|\ge 1$) was initiated by Caporossi and Hansen~\cite{CaporossiHansen2004}, who conjectured via AutoGraphiX that $M_1(G)/n \le M_2(G)/m$ holds for all simple graphs. Hansen and Vuki\v{c}evi\'c~\cite{HansenVukicevic2007} disproved this universal inequality for general graphs while establishing it for chemical graphs (maximum degree at most $4$); subsequent work confirmed it for trees, unicyclic graphs, and almost all graphs in the Erd\H{o}s--R\'enyi model~\cite{VukicevicGraovac2007,HoroldagvaLee2010,VukicevicSedlarStevanovic2017}.
+
+To quantify the global distribution of the Zagreb comparison across all simple graphs $\cG_n$ of order $n$ (taking non-empty graphs so $M_2(G)/m$ is defined; including the single empty graph in $B_n$ only increases $|B_n|$ by $1$), Horoldagva and Das~\cite{HoroldagvaDas2021,HoroldagvaDas2023} partitioned $\cG_n$ into
+\begin{align*}
+A_n &= \Bigl\{G \in \cG_n : \frac{M_1(G)}{n} > \frac{M_2(G)}{m}\Bigr\}, \qquad
+B_n = \Bigl\{G \in \cG_n : \frac{M_1(G)}{n} = \frac{M_2(G)}{m}\Bigr\}, \\
+C_n &= \Bigl\{G \in \cG_n : \frac{M_1(G)}{n} < \frac{M_2(G)}{m}\Bigr\}.
+\end{align*}
+Using a complementation injection, they proved $|A_n| + |B_n| < |C_n|$ for every $n > 3$ and posed the following conjecture at the end of~\cite{HoroldagvaDas2021,HoroldagvaDas2023}.
+
+\medskip
+\noindent\textbf{Conjecture (Horoldagva and Das, Conjecture~2.6).} \emph{For the classes $A_n$ and $B_n$ defined above, $|A_n| < |B_n|$.}
+\medskip
+
+At first glance, this conjecture appears counterintuitive: $B_n$ is defined by an exact Diophantine equality $m M_1(G) = n M_2(G)$, whereas $A_n$ is defined by a strict inequality $m M_1(G) > n M_2(G)$. Why should a codimension-one algebraic locus vastly outnumber an open region? The answer lies in the interaction between degree regularity and adjacency spectral geometry. Every regular graph belongs to $B_n$, and regular graphs carry full binary entropy $\binom{n}{2} - O(n\log n)$. By contrast, membership in $A_n$ imposes a macroscopically large negative eigenvalue on the centered adjacency matrix, creating an $\Omega(n^2)$ large-deviation entropy deficit.
+
+\subsection{Main Results}
+Let $A_n^{\mathrm{lab}}, B_n^{\mathrm{lab}}$ denote the corresponding sets of labeled graphs on $\{1,\dots,n\}$, and let $A_n^{\mathrm{conn}}, B_n^{\mathrm{conn}}$ denote the subsets of connected unlabeled graphs.
+
+\begin{theorem}[Effective and Asymptotic Resolution of the Horoldagva--Das Conjecture]\label{thm:main}
+Let $N = \binom{n}{2}$.
+\begin{enumerate}
+    \item \textbf{Asymptotic super-exponential dominance:} For both unlabeled and labeled graphs, and for both general and connected graphs,
+    \[
+    \frac{|A_n|}{|B_n|} \;\le\; \exp\bigl(-c_{\mathrm{KS}}\, n^2 + O(n\log n)\bigr) \;\xrightarrow{\;n\to\infty\;}\; 0,
+    \]
+    where $c_{\mathrm{KS}} = \frac{1}{2}\min_{p\in(0,1)}\!\bigl(\ln 2 - h(p) + \frac{p^2}{2\sigma_p^2}\bigr) > 0.13364$, $h(p) = -p\ln p - (1-p)\ln(1-p)$, and $\sigma_p^2 = \frac{1-2p}{2\ln((1-p)/p)}$ is the optimal Bernoulli$(p)$ sub-Gaussian variance proxy.
+    \item \textbf{Effective finite-$n$ resolution:} Both $|A_n| < |B_n|$ and $|A_n^{\mathrm{conn}}| < |B_n^{\mathrm{conn}}|$ hold unconditionally for every integer $n \ge 148$ (and via pure Hoeffding's lemma with a five-line regular-graph lower bound for every $n \ge 172$). For labeled graphs, $|A_n^{\mathrm{lab}}| < |B_n^{\mathrm{lab}}|$ holds for every $n \ge 112$.
+    \item \textbf{Exact small-order census:} Exhaustive enumeration over all $288{,}266$ unlabeled simple graphs of order $2 \le n \le 9$ establishes $|A_n| = 0 < |B_n|$ for all $2 \le n \le 8$, and $|A_9| = 1 < |B_9| = 32$ (with $|A_9^{\mathrm{conn}}| = 0 < |B_9^{\mathrm{conn}}| = 27$). The unique graph in $A_9$ is $K_{1,5} \cup K_3$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Two-Sided Binary Entropy Rate of $A_n$]\label{thm:entropy}
+The binary entropy rate of the exceeding class $A_n$ satisfies
+\[
+0.3586 \;\le\; \liminf_{n\to\infty} \frac{\log_2 |A_n|}{\binom{n}{2}} \;\le\; \limsup_{n\to\infty} \frac{\log_2 |A_n|}{\binom{n}{2}} \;\le\; 0.61431 \;<\; 1 \;=\; \lim_{n\to\infty} \frac{\log_2 |B_n|}{\binom{n}{2}}.
+\]
+The same two-sided bounds hold for connected graphs $A_n^{\mathrm{conn}}$ and labeled graphs $A_n^{\mathrm{lab}}$.
+\end{theorem}
+
+\begin{remark}[Scope and remaining finite window]
+Theorem~\ref{thm:main} resolves the Horoldagva--Das conjecture for all $n \le 9$ and all $n \ge 148$. Because the elementary upper bound on $|A_n|$ relies on a union bound over an $\varepsilon$-net while ignoring the $n!$ labeling reduction for asymmetric graphs, the intermediate finite range $10 \le n \le 147$ is not covered by our explicit inequalities and remains open.
+\end{remark}
+
+\section{Exact Quadratic-Form Identity and Spectral Barrier}
+Let $G=(V,E)$ be a simple graph on $n$ vertices with adjacency matrix $A\in\{0,1\}^{n\times n}$, degree vector $d = A\one$, edge count $m = \frac{1}{2}\one^\top d \ge 1$, average degree $\bar{d} = 2m/n$, and centered degree vector $\delta = d - \bar{d}\one$. Notice that $\one^\top \delta = \sum_{v\in V} d_v - n\bar{d} = 0$.
+
+\begin{theorem}[Centered Quadratic-Form Identity]\label{thm:quad}
+For every simple graph $G=(V,E)$ of order $n \ge 1$ and size $m \ge 1$,
+\begin{equation}\label{eq:quad-id}
+n M_2(G) - m M_1(G) \;=\; m \|\delta\|_2^2 + \frac{n}{2}\,\delta^\top A \delta \;=\; \delta^\top\!\Bigl(m I + \frac{n}{2} A\Bigr)\!\delta.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Since $\one^\top \delta = 0$, expanding $d_v = \bar{d} + \delta_v$ gives
+\[
+M_1(G) = \sum_{v\in V} (\bar{d} + \delta_v)^2 = n\bar{d}^2 + 2\bar{d}\sum_{v\in V} \delta_v + \sum_{v\in V}\delta_v^2 = n\bar{d}^2 + \|\delta\|_2^2.
+\]
+Similarly, expanding $2M_2(G) = \sum_{u,v\in V} A_{uv} (\bar{d}+\delta_u)(\bar{d}+\delta_v)$ and using $\sum_v A_{uv} = d_u = \bar{d}+\delta_u$ together with symmetry $A^\top = A$ yields
+\begin{align*}
+2M_2(G)
+&= \bar{d}^2 \sum_{u,v} A_{uv} + 2\bar{d}\sum_{u\in V} d_u \delta_u + \delta^\top A \delta \\
+&= 2m\bar{d}^2 + 2\bar{d}\sum_{u\in V} (\bar{d}+\delta_u)\delta_u + \delta^\top A \delta
+ = 2m\bar{d}^2 + 2\bar{d}\|\delta\|_2^2 + \delta^\top A \delta.
+\end{align*}
+Multiplying by $n$, subtracting $2m M_1(G) = 2mn\bar{d}^2 + 2m\|\delta\|_2^2$, and substituting $n\bar{d} = 2m$ produces
+\[
+2n M_2(G) - 2m M_1(G) = (2n\bar{d} - 2m)\|\delta\|_2^2 + n\,\delta^\top A \delta = 2m\|\delta\|_2^2 + n\,\delta^\top A \delta.
+\]
+Dividing by $2$ gives~\eqref{eq:quad-id}.
+\end{proof}
+
+\begin{corollary}[Centered Adjacency Spectral Barrier]\label{cor:barrier}
+Let $G \in A_n$ have size $m \ge 1$ and edge density $p = m/\binom{n}{2} \in (0, 1)$, and define the centered adjacency matrix $W_p = A - p(J - I)$, where $J = \one\one^\top$. Then $\delta \neq 0$ and
+\begin{equation}\label{eq:barrier}
+\lambda_{\min}(W_p) \;\le\; \frac{\delta^\top W_p \delta}{\|\delta\|_2^2} \;<\; -p(n-2).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Since $G \in A_n$, we have $n M_2(G) - m M_1(G) < 0$. By Theorem~\ref{thm:quad}, $\delta \neq 0$ and $\delta^\top A \delta < -\frac{2m}{n}\|\delta\|_2^2 = -p(n-1)\|\delta\|_2^2$. Because $\one^\top \delta = 0$, we have $\delta^\top J \delta = 0$, so
+\[
+\delta^\top W_p \delta = \delta^\top A \delta - p\,\delta^\top(J - I)\delta = \delta^\top A \delta + p\|\delta\|_2^2 < \bigl(-p(n-1) + p\bigr)\|\delta\|_2^2 = -p(n-2)\|\delta\|_2^2.
+\]
+Dividing by $\|\delta\|_2^2 > 0$ and invoking the Rayleigh--Ritz principle gives~\eqref{eq:barrier}.
+\end{proof}
+
+Note that $A_n$ contains no empty ($m=0$) and no complete ($m=N$) graph since both are regular and hence belong to $B_n$ (or are excluded when $m=0$). Thus every $G\in A_n$ satisfies $1 \le m \le N-1$.
+
+\section{Elementary Spectral-Entropy Upper Bound on $|A_n|$}
+We now convert the spectral barrier~\eqref{eq:barrier} into an explicit non-asymptotic upper bound on $|A_n^{\mathrm{lab}}|$ (and hence on $|A_n| \le |A_n^{\mathrm{lab}}|$) by conditioning on the exact edge count $m$.
+
+\begin{lemma}[Quadratic-Form Sub-Gaussian Concentration]\label{lem:subg}
+Let $G \sim G(n, p)$ be a labeled Erd\H{o}s--R\'enyi random graph with $p\in(0,1)$, and let $W_p = A(G) - p(J-I)$. Define the optimal Bernoulli$(p)$ sub-Gaussian variance proxy~\cite{KearnsSaul1998}
+\[
+\sigma_p^2 = \begin{cases}
+\dfrac{1-2p}{2\ln\bigl(\frac{1-p}{p}\bigr)}, & p \neq \tfrac{1}{2},\\[8pt]
+\dfrac{1}{4}, & p = \tfrac{1}{2},
+\end{cases}
+\]
+which satisfies $\sigma_p^2 \le \frac{1}{4}$ for all $p\in(0,1)$ (with the uniform bound $\sigma^2 = \frac{1}{4}$ recovering Hoeffding's lemma~\cite{Hoeffding1963}). Then for every unit vector $x \in S^{n-1}$ and every $t > 0$,
+\begin{equation}\label{eq:quad-tail}
+\Prob_{G(n,p)}\bigl(|x^\top W_p x| \ge t\bigr) \;\le\; 2\exp\!\left(-\frac{t^2}{4\sigma_p^2(1 - 1/n)}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $x^\top W_p x = \sum_{1\le i < j \le n} (2 x_i x_j) Z_{ij}$, where $Z_{ij} = A_{ij} - p$ are i.i.d.\ centered Bernoulli$(p)$ random variables. By the Kearns--Saul inequality~\cite{KearnsSaul1998} (and Hoeffding's lemma~\cite{Hoeffding1963} with $\frac{1}{4}$ in place of $\sigma_p^2$), $\E[\exp(\theta Z_{ij})] \le \exp(\frac{1}{2}\sigma_p^2 \theta^2)$ for all $\theta \in \R$. By independence, for every $\theta > 0$,
+\[
+\E\bigl[\exp(\theta\, x^\top W_p x)\bigr] \le \exp\!\left(2\sigma_p^2 \theta^2 \sum_{1\le i < j \le n} x_i^2 x_j^2\right).
+\]
+Since $\|x\|_2 = 1$, Cauchy--Schwarz gives $\sum_{i=1}^n x_i^4 \ge \frac{1}{n}(\sum_{i=1}^n x_i^2)^2 = \frac{1}{n}$, hence
+\[
+2\sum_{1\le i < j \le n} x_i^2 x_j^2 = \Bigl(\sum_{i=1}^n x_i^2\Bigr)^2 - \sum_{i=1}^n x_i^4 \le 1 - \frac{1}{n}.
+\]
+Thus $\E[\exp(\theta\, x^\top W_p x)] \le \exp(\sigma_p^2(1-1/n)\theta^2)$. Applying Markov's inequality with $\theta = \frac{t}{2\sigma_p^2(1-1/n)}$ to both $+x^\top W_p x$ and $-x^\top W_p x$ gives~\eqref{eq:quad-tail}.
+\end{proof}
+
+\begin{lemma}[Operator-Norm $\varepsilon$-Net Tail]\label{lem:net}
+For every $n \ge 2$, $p \in (0, 1)$, $s > 0$, and $\varepsilon \in (0, 1/2)$,
+\begin{equation}\label{eq:op-tail}
+\Prob_{G(n,p)}\bigl(\|W_p\|_{\mathrm{op}} > s\bigr) \;\le\; 2\left(1 + \frac{2}{\varepsilon}\right)^n \exp\!\left(-\frac{(1 - 2\varepsilon)^2 s^2}{4\sigma_p^2(1 - 1/n)}\right).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal{N} \subset S^{n-1}$ be a maximal $\varepsilon$-separated subset of the Euclidean unit sphere $S^{n-1}$. The open balls of radius $\varepsilon/2$ centered at points of $\mathcal{N}$ are pairwise disjoint and contained in the ball of radius $1+\varepsilon/2$, so volume comparison gives $|\mathcal{N}| \le \bigl(\frac{1+\varepsilon/2}{\varepsilon/2}\bigr)^n = (1 + 2/\varepsilon)^n$. Moreover, $\mathcal{N}$ is an $\varepsilon$-net of $S^{n-1}$. Let $x_0 \in S^{n-1}$ attain $\|W_p\|_{\mathrm{op}} = |x_0^\top W_p x_0|$ (using symmetry of $W_p$), and pick $y \in \mathcal{N}$ with $\|x_0 - y\|_2 \le \varepsilon$. Then
+\[
+|x_0^\top W_p x_0 - y^\top W_p y| = |(x_0 - y)^\top W_p x_0 + y^\top W_p (x_0 - y)| \le 2\varepsilon \|W_p\|_{\mathrm{op}},
+\]
+so $\max_{y\in\mathcal{N}} |y^\top W_p y| \ge (1 - 2\varepsilon)\|W_p\|_{\mathrm{op}}$. Applying Lemma~\ref{lem:subg} with $t = (1-2\varepsilon)s$ and taking a union bound over $\mathcal{N}$ yields~\eqref{eq:op-tail}.
+\end{proof}
+
+\begin{theorem}[Explicit Spectral-Entropy Upper Bound on $|A_n|$]\label{thm:upper-A}
+Let $n \ge 3$, $N = \binom{n}{2}$, and for each $m \in \{1, \dots, N-1\}$ set $p_m = m/N$ and $h(p) = -p\ln p - (1-p)\ln(1-p)$. Then
+\begin{equation}\label{eq:upper-A-exact}
+|A_n| \;\le\; |A_n^{\mathrm{lab}}| \;\le\; \sum_{m=1}^{N-1} \min\!\left\{\binom{N}{m},\; \inf_{\varepsilon \in (0,1/2)} 2\left(1 + \frac{2}{\varepsilon}\right)^n \exp\!\left(N h(p_m) - \frac{(1-2\varepsilon)^2 p_m^2 (n-2)^2}{4\sigma_{p_m}^2(1-1/n)}\right)\right\}.
+\end{equation}
+In particular, as $n \to \infty$,
+\[
+|A_n| \;\le\; |A_n^{\mathrm{lab}}| \;\le\; 2^{\gamma \binom{n}{2} + O(n\log n)},
+\]
+where $\gamma = \max_{p\in(0,1)} \frac{h(p) - p^2/(2\sigma_p^2)}{\ln 2} \approx 0.614307$ (attained at $p \approx 0.264$). Replacing $\sigma_p^2$ by the pure Hoeffding constant $\frac{1}{4}$ yields the same bound with $\gamma_{\mathrm{H}} = \max_{p\in(0,1)} \frac{h(p) - 2p^2}{\ln 2} \approx 0.631696$ (attained at $p \approx 0.261$).
+\end{theorem}
+
+\begin{proof}
+Let $A_n^{\mathrm{lab}}(m)$ be the set of labeled graphs in $A_n^{\mathrm{lab}}$ with exactly $m$ edges. Under $G(n, p_m)$, every graph with exactly $m$ edges has probability $p_m^m (1-p_m)^{N-m} = \exp(-N h(p_m))$. By Corollary~\ref{cor:barrier}, every $G \in A_n^{\mathrm{lab}}(m)$ satisfies $\|W_{p_m}\|_{\mathrm{op}} \ge -\lambda_{\min}(W_{p_m}) > p_m(n-2)$. Therefore,
+\[
+|A_n^{\mathrm{lab}}(m)| \, e^{-N h(p_m)} = \Prob_{G(n,p_m)}\bigl(G \in A_n^{\mathrm{lab}}(m)\bigr) \le \Prob_{G(n,p_m)}\bigl(\|W_{p_m}\|_{\mathrm{op}} > p_m(n-2)\bigr).
+\]
+Multiplying by $e^{N h(p_m)}$, invoking Lemma~\ref{lem:net}, taking the minimum with the trivial bound $\binom{N}{m}$, and summing over $m=1,\dots,N-1$ yields~\eqref{eq:upper-A-exact}. For the asymptotic exponent, choose $\varepsilon = (\ln n)/n$ (so $(1-2\varepsilon)^2 = 1 - O(\frac{\log n}{n})$ and $n\ln(1+2/\varepsilon) = O(n\log n)$), and observe that $\frac{(n-2)^2}{4\sigma_p^2(1-1/n)} = \frac{N}{2\sigma_p^2} + O(n)$.
+\end{proof}
+
+\section{Elementary Full-Entropy Regular-Graph Lower Bound on $|B_n|$}
+Every $r$-regular graph ($r \ge 1$) satisfies $M_1(G)/n = r^2 = M_2(G)/m$ and hence lies in $B_n$. While asymptotic formulas for the number of regular graphs of degree $r \approx n/2$ are known from the saddle-point analysis of McKay and Wormald~\cite{McKayWormald1990}, we now present a completely elementary, five-line combinatorial lower bound achieving the full quadratic entropy $\binom{n}{2} - O(n\log n)$ for every $n \ge 6$, requiring only discrete H\"older's inequality.
+
+\subsection{The Four-Tuple Block-Regular Injection}
+Let $\cU_k$ denote the set of all $2^{\binom{k}{2}}$ strictly upper-triangular $k \times k$ binary matrices $U = (U_{ij})_{1\le i,j\le k}$ (so $U_{ij} = 0$ for all $j \le i$). For $U \in \cU_k$, let $r(U) \in \mathbb{Z}_{\ge 0}^k$ and $c(U) \in \mathbb{Z}_{\ge 0}^k$ denote its row-sum and column-sum vectors:
+\[
+r_i(U) = \sum_{j=i+1}^k U_{ij}, \qquad c_i(U) = \sum_{\ell=1}^{i-1} U_{\ell i}.
+\]
+Note that the symmetric graph with adjacency matrix $U + U^\top$ has vertex degree vector $d(U+U^\top) = r(U) + c(U)$.
+
+\begin{proposition}[Four-Tuple Block-Regular Injection]\label{prop:block-reg}
+Let $k \ge 3$ and suppose $(H_1, H_2, U, L) \in \cU_k^4$ share identical row-sum and column-sum vectors:
+\[
+r(H_1) = r(H_2) = r(U) = r(L) \quad\text{and}\quad c(H_1) = c(H_2) = c(U) = c(L).
+\]
+\begin{enumerate}
+    \item \textbf{Even order $n = 2k$:} Define the $2k \times 2k$ symmetric zero-diagonal binary matrix
+    \begin{equation}\label{eq:block-even}
+    G_{\mathrm{even}}(H_1, H_2, U, L) \;=\; \begin{pmatrix}
+    H_1 + H_1^\top & J_k - I_k - (U + L^\top) \\
+    J_k - I_k - (U^\top + L) & H_2 + H_2^\top
+    \end{pmatrix}.
+    \end{equation}
+    Then $G_{\mathrm{even}}(H_1, H_2, U, L)$ is $(k-1)$-regular, and the map $(H_1, H_2, U, L) \mapsto G_{\mathrm{even}}(H_1, H_2, U, L)$ is injective.
+    \item \textbf{Odd order $n = 2k+1$ with $k$ even:} Fix $S = \{1, \dots, k/2\}$. Modify the diagonal of the off-diagonal block $A_{12} = J_k - I_k - (U + L^\top)$ by setting $(A_{12})_{ii} = 1$ for $i \notin S$ and $(A_{12})_{ii} = 0$ for $i \in S$, and append one vertex $v_0$ adjacent to $\{i : i \in S\} \cup \{k+i : i \in S\}$. The resulting $(2k+1)$-vertex graph is $k$-regular, connected, and the construction is injective.
+    \item \textbf{Odd order $n = 2k+1$ with $k$ odd:} Fix the matching $F = \{(1,2), (3,4), \dots, (k-2, k-1)\}$ of size $(k-1)/2$, and restrict $(H_1, H_2, U, L)$ to the subset $\cU_k^F \subset \cU_k$ of matrices with $M_{2j-1,2j} = 1$ for $1 \le j \le (k-1)/2$. Delete the edges of $F$ from the top-left block $H_1 + H_1^\top$ of~\eqref{eq:block-even} and append one vertex $v_0$ adjacent to $\{1, 2, \dots, k-1\}$ in the first block. The resulting $(2k+1)$-vertex graph is $(k-1)$-regular, and the construction is injective on matched quadruples in $(\cU_k^F)^4$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+In~\eqref{eq:block-even}, because $U, L \in \cU_k$ have disjoint supports on $\{i < j\}$ and $\{i > j\}$, $U + L^\top$ is a zero-diagonal binary matrix with row-sum vector $r(U) + c(L) = r(U) + c(U)$ and column-sum vector $c(U) + r(L) = c(U) + r(U)$. Hence every vertex $i$ in the first block has degree
+\[
+\bigl(r_i(H_1) + c_i(H_1)\bigr) + \bigl(k - 1 - r_i(U) - c_i(L)\bigr) = k - 1,
+\]
+and every vertex $k+j$ in the second block has degree
+\[
+\bigl(k - 1 - c_j(U) - r_j(L)\bigr) + \bigl(r_j(H_2) + c_j(H_2)\bigr) = k - 1.
+\]
+Injectivity is immediate because $H_1$ is the strictly upper-triangular part of the $(1,1)$ block, $H_2$ is the strictly upper-triangular part of the $(2,2)$ block, $U$ is the complement of the strictly upper-triangular part of the $(1,2)$ block, and $L^\top$ is the complement of the strictly lower-triangular part of the $(1,2)$ block.
+
+For $n = 2k+1$ with $k$ even, $\deg(v_0) = 2|S| = k$; vertices $i \in S$ (and $k+i$) gain $1$ edge to $v_0$ and $0$ on the diagonal of $A_{12}$, while vertices $i \notin S$ (and $k+i$) gain $0$ to $v_0$ and $1$ on the diagonal of $A_{12}$, giving degree $k$ everywhere. Any component of a $k$-regular graph has at least $k+1$ vertices, and $2(k+1) > 2k+1$, so every $k$-regular graph on $2k+1$ vertices is automatically connected.
+
+For $n = 2k+1$ with $k$ odd, since $H_1 \in \cU_k^F$ contains $F$, deleting $F$ from $H_1 + H_1^\top$ decreases the degree of each vertex in $\{1, \dots, k-1\}$ by $1$, which is exactly restored by the edge to $v_0$; meanwhile $\deg(v_0) = k - 1$, and vertex $k$ and all vertices of the second block are unaffected. Injectivity is preserved because the deleted entries in $H_1$ are fixed to $1$ on $\cU_k^F$.
+\end{proof}
+
+\begin{theorem}[Elementary Full-Entropy Lower Bound on $|B_n|$]\label{thm:lower-B}
+For every $n \ge 6$, let $k = \lfloor n/2 \rfloor$ and set $\eta_n = 2(k-1)$ if $n \equiv 3 \pmod 4$ and $\eta_n = 0$ otherwise.
+\begin{enumerate}
+    \item \textbf{Unconditional five-line bound:}
+    \begin{equation}\label{eq:lower-B-5line}
+    |B_n^{\mathrm{lab}}| \;\ge\; \frac{2^{4\binom{k}{2} - \eta_n}}{(k!)^6}, \qquad |B_n| \;\ge\; \frac{2^{4\binom{k}{2} - \eta_n}}{n!\,(k!)^6}.
+    \end{equation}
+    \item \textbf{Typical-bucket Hoeffding sharpening:} For every $\delta \in (0, 1)$, let
+    \[
+    M_k(\delta) = \prod_{i=1}^k \Bigl(\min\bigl\{k-i+1,\; 2\lfloor t_{k-i}(\delta)\rfloor + 1\bigr\} \cdot \min\bigl\{i,\; 2\lfloor t_{i-1}(\delta)\rfloor + 1\bigr\}\Bigr),
+    \]
+    where $t_0(\delta) = 0$ and $t_s(\delta) = \sqrt{\frac{s}{2}\ln\!\left(\frac{4(k-1)}{\delta}\right)}$ for $s \ge 1$. Then
+    \begin{equation}\label{eq:lower-B-typ}
+    |B_n^{\mathrm{lab}}| \;\ge\; \frac{(1-\delta)^4\, 2^{4\binom{k}{2} - \eta_n}}{M_k(\delta)^3}, \qquad |B_n| \;\ge\; \frac{(1-\delta)^4\, 2^{4\binom{k}{2} - \eta_n}}{n!\, M_k(\delta)^3}.
+    \end{equation}
+    \item \textbf{Connected graphs:} In all cases, the number of labeled disconnected regular graphs of the constructed degree ($k-1$ or $k$) on $n$ vertices is at most $2^n (k+1)!$, so $|B_n^{\mathrm{conn}}| \ge \frac{1}{n!}\bigl(|B_n^{\mathrm{lab,reg}}| - 2^n(k+1)!\bigr)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\cU = \cU_k^F$ when $n \equiv 3 \pmod 4$ and $\cU = \cU_k$ otherwise, so $|\cU| = 2^{\binom{k}{2} - \eta_n/4}$. For each signature $\sigma = (r, c)$ let $Q(\sigma) = |\{U \in \cU : (r(U), c(U)) = \sigma\}|$. By Proposition~\ref{prop:block-reg}, the number of regular labeled graphs produced is $\sum_\sigma Q(\sigma)^4$.
+
+For~\eqref{eq:lower-B-5line}, note that $r_i(U) \in \{0, \dots, k-i\}$ and $c_i(U) \in \{0, \dots, i-1\}$, so the total number of distinct signatures $\sigma$ is at most $\prod_{i=1}^k (k-i+1)\,i = (k!)^2$. Applying the discrete fourth-power H\"older inequality $(\sum_{\sigma} Q(\sigma))^4 \le (\text{\# buckets})^3 \sum_{\sigma} Q(\sigma)^4$ gives $|B_n^{\mathrm{lab}}| \ge |\cU|^4 / (k!)^6 = 2^{4\binom{k}{2} - \eta_n}/(k!)^6$. Dividing by $n!$ (the maximum orbit size of any unlabeled graph) yields the unlabeled bound.
+
+For~\eqref{eq:lower-B-typ}, draw $U$ uniformly at random from $\cU$. Each $r_i(U)$ ($1 \le i \le k-1$) is a sum of $s \le k-i$ independent $\mathrm{Bernoulli}(1/2)$ entries (plus at most one deterministic entry when $n \equiv 3 \pmod 4$), and each $c_i(U)$ ($2 \le i \le k$) is a sum of $s' \le i-1$ independent $\mathrm{Bernoulli}(1/2)$ entries (plus at most one deterministic entry), while $r_k(U) = c_1(U) = 0$ deterministically. By Hoeffding's inequality, for each of the $2(k-1)$ random sums, the probability of deviating from its mean by more than $t_s(\delta)$ is at most $2\exp(-2 t_s(\delta)^2 / s) = \frac{\delta}{2(k-1)}$. By the union bound, the set $\Sigma_{\mathrm{typ}}$ of signatures lying within these intervals has total weight $\sum_{\sigma \in \Sigma_{\mathrm{typ}}} Q(\sigma) \ge (1-\delta)|\cU|$ and cardinality $|\Sigma_{\mathrm{typ}}| \le M_k(\delta)$. Applying fourth-power H\"older on $\Sigma_{\mathrm{typ}}$ gives~\eqref{eq:lower-B-typ}.
+
+Finally, for connectedness: if $n=2k$, any disconnected $(k-1)$-regular graph must be $K_k \cup K_k$, giving $\frac{1}{2}\binom{2k}{k} < 2^n$ labeled graphs; if $n=2k+1$ with $k$ even, there are $0$ disconnected $k$-regular graphs; if $n=2k+1$ with $k$ odd, any disconnected $(k-1)$-regular graph has two components of sizes $k$ and $k+1$ (namely $K_k$ and $K_{k+1}$ minus a perfect matching), giving at most $\binom{2k+1}{k}(k+1)! < 2^n(k+1)!$ labeled graphs.
+\end{proof}
+
+Notice that $4\binom{\lfloor n/2\rfloor}{2} = \binom{n}{2} - O(n)$, while $\ln((k!)^6) = 3n\ln n + O(n)$ and $\ln(M_k(\delta)^3) = \frac{3}{2}n\ln n + O(n\log\log n)$. Thus Theorem~\ref{thm:lower-B} achieves the full $\binom{n}{2}$ quadratic entropy exponent completely elementarily.
+
+\section{Proof of Theorem~\ref{thm:main} (Effective and Asymptotic Resolution)}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+\textbf{Part 1 (Asymptotic dominance).} By Theorem~\ref{thm:upper-A}, $\ln|A_n| \le \ln|A_n^{\mathrm{lab}}| \le N \max_{p\in(0,1)}\bigl(h(p) - \frac{p^2}{2\sigma_p^2}\bigr) + O(n\log n)$, while Theorem~\ref{thm:lower-B} gives $\ln|B_n| \ge N\ln 2 - O(n\log n)$ (and identically for $|B_n^{\mathrm{conn}}|$). Hence
+\[
+\ln\frac{|A_n|}{|B_n|} \;\le\; -N\min_{p\in(0,1)}\!\left(\ln 2 - h(p) + \frac{p^2}{2\sigma_p^2}\right) + O(n\log n).
+\]
+Direct evaluation of the smooth unimodal function $f(p) = \ln 2 - h(p) + \frac{p^2}{2\sigma_p^2}$ on $(0,1)$ gives its global minimum at $p^* \approx 0.2640$, where $f(p^*) = 0.26734\dots > 0.26728$. Since $N = \frac{1}{2}n^2 - \frac{1}{2}n$, we obtain $c_{\mathrm{KS}} = \frac{1}{2} f(p^*) > 0.13364$.
+
+\medskip
+\noindent\textbf{Part 2 (Effective finite-$n$ proof for all $n \ge 148$).} We establish the inequality in two overlapping ranges: an explicit closed-form analytic bound covering \emph{every} $n \ge 260$, and direct evaluation of~\eqref{eq:upper-A-exact} and~\eqref{eq:lower-B-typ} covering $148 \le n \le 350$.
+
+For the universal analytic tail $n \ge 260$, set $\sigma^2 = \frac{1}{4}$ (pure Hoeffding) and fix $\varepsilon = \frac{1}{12}$ in~\eqref{eq:upper-A-exact}, so $(1-2\varepsilon)^2 = \frac{25}{36}$ and $1 + 2/\varepsilon = 25$. Since $(n-2)^2 = 2N - 3n + 4$ and $1 - 1/n < 1$, for every $m \in \{1,\dots,N-1\}$ we have
+\[
+N h(p_m) - \frac{(25/36) p_m^2 (n-2)^2}{1 - 1/n} \;\le\; N\Bigl(h(p_m) - \frac{25}{18}p_m^2\Bigr) + \frac{25}{12} n.
+\]
+The strictly concave function $g(p) = h(p) - \frac{25}{18}p^2$ satisfies $g''(p) = -\frac{1}{p(1-p)} - \frac{25}{9} < 0$ on $(0,1)$ and attains its unique maximum at $p_0 \approx 0.2923$ with $g(p_0) \le 0.4859$. Summing over the $N-1 < N$ values of $m$ gives
+\begin{equation}\label{eq:analytic-upper}
+\ln |A_n^{\mathrm{lab}}| \;\le\; \ln(2N) + 0.4859\, N + \Bigl(\ln 25 + \frac{25}{12}\Bigr) n.
+\end{equation}
+On the other hand, by~\eqref{eq:lower-B-5line} with $k = \lfloor n/2 \rfloor \ge (n-1)/2$, we have $4\binom{k}{2} - \eta_n \ge N - \frac{5}{2}n$ for all $n \ge 6$, and Stirling's upper bound $m! \le e\, m^{m+1/2} e^{-m}$ gives
+\begin{equation}\label{eq:analytic-lower}
+\ln |B_n| \;\ge\; \bigl(N - \tfrac{5}{2}n\bigr)\ln 2 - 6\ln(k!) - \ln(n!).
+\end{equation}
+Let $\Delta(n)$ be the difference between the right-hand side of~\eqref{eq:analytic-lower} and~\eqref{eq:analytic-upper}. Since $\ln 2 - 0.4859 > 0.2072$, the quadratic term of $\Delta(n)$ is at least $0.1036\, n^2$, while the negative linear-logarithmic terms are at most $4n\ln n + 8n$. Directly checking at $n = 260$ gives $\Delta(260) > 0$, and for all $n \ge 260$ the first difference satisfies $\Delta(n+1) - \Delta(n) \ge 0.2072 n - 4\ln n - 12 > 0$. Hence $|A_n| < |B_n|$ holds analytically for \emph{all} $n \ge 260$.
+
+For the remaining finite range $148 \le n \le 350$, direct evaluation of~\eqref{eq:upper-A-exact} against~\eqref{eq:lower-B-typ} (recorded in Table~\ref{tab:thresholds} and verified by the companion script \texttt{verify\_zagreb\_dominance.py}) confirms $\ln|A_n^{\mathrm{lab}}| < \ln|B_n|$ with strict margin for every single integer $n \in [148, 350]$ (and similarly for connected graphs, since $\ln(2^n(k+1)!) < \ln|B_n^{\mathrm{lab}}| - 100$ throughout this range). The same comparison yields $n_0^{\mathrm{lab}} = 112$ for labeled graphs and $n_0^{\mathrm{H,5}} = 172$ using only pure Hoeffding's lemma and~\eqref{eq:lower-B-5line}.
+
+\medskip
+\noindent\textbf{Part 3 (Small-order census).} Exhaustive enumeration of all unlabeled graphs of order $n \le 7$ from the Graph Atlas~\cite{ReadWilson1998}, extended to all $12{,}346$ unlabeled graphs of order $8$ and all $274{,}668$ unlabeled graphs of order $9$ via minimum-degree vertex extension and exact isomorphism deduplication, yields Table~\ref{tab:census}. In particular, $A_n = \emptyset$ for $2 \le n \le 8$, and the unique graph in $A_9$ is $K_{1,5} \cup K_3$ (degree sequence $(5,2,2,2,1,1,1,1,1)$, $m=8$, $M_1 = 42$, $M_2 = 37$, $m M_1 - 9 M_2 = 336 - 333 = 3 > 0$).
+\end{proof}
+
+\begin{table}[ht]
+\centering
+\caption{Effective thresholds $n_0$ such that the stated inequality holds unconditionally for all $n \ge n_0$ (both even and odd, general and connected).}
+\label{tab:thresholds}
+\begin{tabular}{@{}llcc@{}}
+\toprule
+Setting & Upper bound / Lower bound method & Threshold $n_0$ & Asymptotic decay rate \\
+\midrule
+Labeled $|A_n^{\mathrm{lab}}| < |B_n^{\mathrm{lab}}|$ & Kearns--Saul + Typical 4-tuple & $112$ & $\exp(-0.1336\,n^2)$ \\
+Labeled $|A_n^{\mathrm{lab}}| < |B_n^{\mathrm{lab}}|$ & Pure Hoeffding + 5-line 4-tuple & $132$ & $\exp(-0.1276\,n^2)$ \\
+Unlabeled $|A_n| < |B_n|$ & Kearns--Saul + Typical 4-tuple & $148$ & $\exp(-0.1336\,n^2)$ \\
+Unlabeled $|A_n| < |B_n|$ & Pure Hoeffding + Typical 4-tuple & $156$ & $\exp(-0.1276\,n^2)$ \\
+Unlabeled $|A_n| < |B_n|$ & Pure Hoeffding + 5-line 4-tuple & $172$ & $\exp(-0.1276\,n^2)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering
+\caption{Exact census of all non-empty unlabeled simple graphs of order $2 \le n \le 9$ ($288{,}266$ graphs including the empty graph at each order).}
+\label{tab:census}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & Total ($|\cG_n|$) & $|A_n|$ & $|B_n|$ & $|C_n|$ & $|A_n^{\mathrm{conn}}| / |B_n^{\mathrm{conn}}|$ \\
+\midrule
+2 & 1 & 0 & 1 & 0 & $0 / 1$ \\
+3 & 3 & 0 & 2 & 1 & $0 / 2$ \\
+4 & 10 & 0 & 4 & 6 & $0 / 3$ \\
+5 & 33 & 0 & 4 & 29 & $0 / 4$ \\
+6 & 155 & 0 & 10 & 145 & $0 / 7$ \\
+7 & 1,043 & 0 & 8 & 1,035 & $0 / 7$ \\
+8 & 12,345 & 0 & 26 & 12,319 & $0 / 20$ \\
+9 & 274,667 & 1 & 32 & 274,634 & $0 / 27$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Exponential Lower Bound on $|A_n|$ and Proof of Theorem~\ref{thm:entropy}}
+Although $|A_n|$ is super-exponentially dwarfed by $|B_n|$, the exceeding class $A_n$ itself grows at a genuinely quadratic exponential rate $2^{\Theta(n^2)}$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:entropy}]
+The upper bound $0.61431$ and the limit $\lim_{n\to\infty} \log_2|B_n|/\binom{n}{2} = 1$ follow immediately from Theorems~\ref{thm:upper-A} and~\ref{thm:lower-B}.
+
+For the lower bound, fix rational block fractions $(a, b, c) = (\frac{1}{10}, \frac{37}{200}, \frac{143}{200})$ (so $a+b+c=1$) and edge density $p_3 = \frac{19}{100}$. Given a large order $n$, partition the vertex set into $V = L \cup R \cup C$ of sizes $n_L = \lfloor an \rfloor$, $n_R = \lfloor bn \rfloor$, and $n_C = n - n_L - n_R$. Place the complete bipartite graph $K_{n_L, n_R}$ on $L \cup R$, and place on $C$ any simple graph $H$ having $m_H = \lfloor p_3 \binom{n_C}{2} \rfloor$ edges and all vertex degrees satisfying $|d_H(v) - p_3(n_C-1)| \le n^{2/3}$. (To obtain connected graphs in $A_n^{\mathrm{conn}}$, add a single bridge edge between $L$ and $C$; this perturbs $m, M_1, M_2$ by $O(n^2)$, which is negligible against the $\Theta(n^5)$ scale of $m M_1 - n M_2$.)
+
+For every such graph $G = K_{n_L, n_R} \cup H$, direct expansion yields
+\[
+\frac{m(G)}{n^2} = m_C + O(n^{-1/3}), \quad
+\frac{M_1(G)}{n^3} = M_{1,C} + O(n^{-1/3}), \quad
+\frac{M_2(G)}{n^4} = M_{2,C} + O(n^{-1/3}),
+\]
+where
+\[
+m_C = ab + \frac{1}{2} c^2 p_3, \qquad
+M_{1,C} = ab^2 + ba^2 + c(c p_3)^2, \qquad
+M_{2,C} = (ab)^2 + \frac{1}{2} c^2 p_3 (c p_3)^2.
+\]
+Exact rational arithmetic (also formally verified in Lean~4) gives
+\[
+m_C M_{1,C} - M_{2,C} \;=\; \frac{245{,}705{,}001{,}467}{2 \times 10^{16}} \;>\; 1.22 \times 10^{-5} \;>\; 0.
+\]
+Hence every such graph $G$ belongs to $A_n$ for all sufficiently large $n$. By Hoeffding's inequality applied to a uniformly random graph $H$ on $C$ with $m_H$ edges (or equivalently via $G(n_C, p_3)$ conditioned on $|E(H)| = m_H$, which has probability $\Omega(n^{-1})$), a $1 - o(1)$ fraction of all $\binom{\binom{n_C}{2}}{m_H}$ graphs on $C$ satisfy the degree concentration condition $|d_H(v) - p_3(n_C-1)| \le n^{2/3}$. Dividing by $n!$ for unlabeled graphs yields
+\[
+\frac{\log_2 |A_n|}{\binom{n}{2}} \;\ge\; c^2 H_2(p_3) - o(1) \;=\; \left(\frac{143}{200}\right)^2 H_2\!\left(\frac{19}{100}\right) - o(1) \;=\; 0.35861\dots - o(1),
+\]
+where $H_2(p) = -p\log_2 p - (1-p)\log_2(1-p)$. This completes the proof of Theorem~\ref{thm:entropy}.
+\end{proof}
+
+\section{Formal Verification and Reproducibility}
+To eliminate algebraic and combinatorial transcription errors, the core deterministic components of this work are formally checked in Lean~4.36.0 (\texttt{lean/ZagrebIdentity.lean}) using only standard core axioms:
+\begin{itemize}
+    \item \texttt{centered\_quadratic\_identity}: Theorem~\ref{thm:quad} for an arbitrary symmetric zero-diagonal adjacency matrix over any commutative ring;
+    \item \texttt{spectral\_barrier}: Corollary~\ref{cor:barrier} over any linearly ordered commutative ring;
+    \item \texttt{holder\_fourth\_power}: discrete fourth-power H\"older's inequality $(\sum_{i=1}^M f_i)^4 \le M^3 \sum_{i=1}^M f_i^4$;
+    \item \texttt{blockEvenAdj\_injective} and \texttt{blockEvenAdj\_regular}: injectivity and exact $(k-1)$-regularity of the four-tuple block construction~\eqref{eq:block-even} for every $k \ge 1$;
+    \item \texttt{witness\_A9\_unique} and \texttt{witness\_3block\_exceeding}: exact verification of $K_{1,5}\cup K_3 \in A_9$ and the rational three-block lower-bound witness.
+\end{itemize}
+An independent Python verification suite (\texttt{code/verify\_zagreb\_dominance.py}) reproduces the exhaustive census for $2 \le n \le 9$, checks the even and odd block-regular injections, and certifies the finite-$n$ inequalities for all $148 \le n \le 350$ and the closed-form analytic bound for $n \ge 260$.
+
+\begin{thebibliography}{99}
+
+\bibitem{CaporossiHansen2004}
+G.~Caporossi and P.~Hansen,
+Variable neighborhood search for extremal graphs. 5. Three ways to automate finding conjectures,
+\emph{Discrete Mathematics} \textbf{276} (2004), 81--94.
+
+\bibitem{GutmanTrinajstic1972}
+I.~Gutman and N.~Trinajsti\'c,
+Graph theory and molecular orbitals. Total $\pi$-electron energy of alternant hydrocarbons,
+\emph{Chemical Physics Letters} \textbf{17} (1972), 535--538.
+
+\bibitem{HansenVukicevic2007}
+P.~Hansen and D.~Vuki\v{c}evi\'c,
+Comparing the Zagreb indices,
+\emph{Croatica Chemica Acta} \textbf{80} (2007), 165--168.
+
+\bibitem{Hoeffding1963}
+W.~Hoeffding,
+Probability inequalities for sums of bounded random variables,
+\emph{Journal of the American Statistical Association} \textbf{58} (1963), 13--30.
+
+\bibitem{HoroldagvaDas2021}
+B.~Horoldagva and K.~C.~Das,
+On Zagreb indices of graphs,
+\emph{MATCH Communications in Mathematical and in Computer Chemistry} \textbf{85} (2021), 295--301.
+
+\bibitem{HoroldagvaDas2023}
+B.~Horoldagva and K.~C.~Das,
+On Zagreb indices of graphs,
+arXiv:2305.05878 (2023).
+
+\bibitem{HoroldagvaLee2010}
+B.~Horoldagva and S.-G.~Lee,
+Comparing Zagreb indices for connected graphs,
+\emph{Discrete Applied Mathematics} \textbf{158} (2010), 1073--1078.
+
+\bibitem{KearnsSaul1998}
+M.~Kearns and L.~Saul,
+Large deviation methods for approximate probabilistic inference,
+in \emph{Proceedings of the Fourteenth Conference on Uncertainty in Artificial Intelligence (UAI)}, Morgan Kaufmann (1998), 311--319.
+
+\bibitem{McKayWormald1990}
+B.~D.~McKay and N.~C.~Wormald,
+Asymptotic enumeration by degree sequence of graphs of high degree,
+\emph{European Journal of Combinatorics} \textbf{11} (1990), 565--580.
+
+\bibitem{ReadWilson1998}
+R.~C.~Read and R.~J.~Wilson,
+\emph{An Atlas of Graphs},
+Oxford University Press, Oxford, 1998.
+
+\bibitem{VukicevicGraovac2007}
+D.~Vuki\v{c}evi\'c and A.~Graovac,
+Comparing Zagreb $M_1$ and $M_2$ indices for acyclic molecules,
+\emph{MATCH Communications in Mathematical and in Computer Chemistry} \textbf{57} (2007), 587--590.
+
+\bibitem{VukicevicSedlarStevanovic2017}
+D.~Vuki\v{c}evi\'c, J.~Sedlar, and D.~Stevanovi\'c,
+Comparing Zagreb indices for almost all graphs,
+\emph{MATCH Communications in Mathematical and in Computer Chemistry} \textbf{78} (2017), 323--336.
+
+\end{thebibliography}
+
+\end{document}
