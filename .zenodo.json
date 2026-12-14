@@ -1,0 +1,21 @@
+{
+  "title": "Dominance of Balanced over Exceeding Zagreb Graphs for n >= 148",
+  "description": "Partial result on the conjecture |A_n| < |B_n| of Horoldagva and Das (MATCH Commun. Math. Comput. Chem. 85 (2021) 295-301; restated in arXiv:2305.05878) comparing the first and second Zagreb indices. The conjecture is proved for all n <= 9 (exhaustive computer census) and for all n >= 148 (the labelled version for n >= 112). The range 10 <= n <= 147 remains open. This is a preprint and has not been peer reviewed. The Lean 4 files check only the parts listed in the README; the remaining arguments are proved in the paper and tested by computer. AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Gowda, Nathan Orlando",
+      "affiliation": "Universitas Padjadjaran",
+      "orcid": "0009-0008-6953-8905"
+    }
+  ],
+  "license": "MIT",
+  "version": "v1.1",
+  "keywords": [
+    "Zagreb indices",
+    "chemical graph theory",
+    "graph enumeration",
+    "spectral bounds"
+  ]
+}
