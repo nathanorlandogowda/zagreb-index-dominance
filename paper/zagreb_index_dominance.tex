@@ -382,7 +382,10 @@ To eliminate algebraic and combinatorial transcription errors, the core determin
     \item \texttt{blockEvenAdj\_injective} and \texttt{blockEvenAdj\_regular}: injectivity and exact $(k-1)$-regularity of the four-tuple block construction~\eqref{eq:block-even} for every $k \ge 1$;
     \item \texttt{witness\_A9\_unique} and \texttt{witness\_3block\_exceeding}: exact verification of $K_{1,5}\cup K_3 \in A_9$ and the rational three-block lower-bound witness.
 \end{itemize}
-An independent Python verification suite (\texttt{code/verify\_zagreb\_dominance.py}) reproduces the exhaustive census for $2 \le n \le 9$, checks the even and odd block-regular injections, and certifies the finite-$n$ inequalities for all $148 \le n \le 350$ and the closed-form analytic bound for $n \ge 260$.
+An independent Python verification suite (\texttt{code/verify\_zagreb\_dominance.py}) reproduces the exhaustive census for $2 \le n \le 9$, checks the even and odd block-regular injections, and certifies the finite-$n$ inequalities for all $148 \le n \le 350$ and the closed-form analytic bound for $n \ge 260$. The Lean file does not formalize the $\varepsilon$-net sub-Gaussian upper bound, the odd-order block injection, or the exhaustive $n \le 9$ census. The intermediate finite range $10 \le n \le 147$ remains open.
+
+\medskip
+\noindent\textbf{Disclosure.} AI tools were used to assist with the computations, verification code, and drafting. The author takes full responsibility for the content.
 
 \begin{thebibliography}{99}
 
