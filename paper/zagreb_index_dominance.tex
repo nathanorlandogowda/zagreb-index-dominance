@@ -20,7 +20,7 @@
 \newcommand{\cG}{\mathcal{G}}
 \newcommand{\cU}{\mathcal{U}}
 
-\title{\textbf{Super-Exponential Dominance of Balanced over Exceeding Zagreb Graphs: Asymptotic and Effective Resolution of the Horoldagva--Das Conjecture}}
+\title{\textbf{Dominance of Balanced over Exceeding Zagreb Graphs for $n \ge 148$}}
 
 \author{Nathan Orlando Gowda\\[4pt]
 \small Digital Business Study Program, Faculty of Economics and Business,\\
@@ -62,7 +62,7 @@ At first glance, this conjecture appears counterintuitive: $B_n$ is defined by a
 \subsection{Main Results}
 Let $A_n^{\mathrm{lab}}, B_n^{\mathrm{lab}}$ denote the corresponding sets of labeled graphs on $\{1,\dots,n\}$, and let $A_n^{\mathrm{conn}}, B_n^{\mathrm{conn}}$ denote the subsets of connected unlabeled graphs.
 
-\begin{theorem}[Effective and Asymptotic Resolution of the Horoldagva--Das Conjecture]\label{thm:main}
+\begin{theorem}[Asymptotic and Large-$n$ Proof of the Horoldagva--Das Conjecture]\label{thm:main}
 Let $N = \binom{n}{2}$.
 \begin{enumerate}
     \item \textbf{Asymptotic super-exponential dominance:} For both unlabeled and labeled graphs, and for both general and connected graphs,
@@ -70,7 +70,7 @@ Let $N = \binom{n}{2}$.
     \frac{|A_n|}{|B_n|} \;\le\; \exp\bigl(-c_{\mathrm{KS}}\, n^2 + O(n\log n)\bigr) \;\xrightarrow{\;n\to\infty\;}\; 0,
     \]
     where $c_{\mathrm{KS}} = \frac{1}{2}\min_{p\in(0,1)}\!\bigl(\ln 2 - h(p) + \frac{p^2}{2\sigma_p^2}\bigr) > 0.13364$, $h(p) = -p\ln p - (1-p)\ln(1-p)$, and $\sigma_p^2 = \frac{1-2p}{2\ln((1-p)/p)}$ is the optimal Bernoulli$(p)$ sub-Gaussian variance proxy.
-    \item \textbf{Effective finite-$n$ resolution:} Both $|A_n| < |B_n|$ and $|A_n^{\mathrm{conn}}| < |B_n^{\mathrm{conn}}|$ hold unconditionally for every integer $n \ge 148$ (and via pure Hoeffding's lemma with a five-line regular-graph lower bound for every $n \ge 172$). For labeled graphs, $|A_n^{\mathrm{lab}}| < |B_n^{\mathrm{lab}}|$ holds for every $n \ge 112$.
+    \item \textbf{Explicit finite-$n$ threshold:} Both $|A_n| < |B_n|$ and $|A_n^{\mathrm{conn}}| < |B_n^{\mathrm{conn}}|$ hold for every integer $n \ge 148$ (and via pure Hoeffding's lemma with a five-line regular-graph lower bound for every $n \ge 172$). For labeled graphs, $|A_n^{\mathrm{lab}}| < |B_n^{\mathrm{lab}}|$ holds for every $n \ge 112$.
     \item \textbf{Exact small-order census:} Exhaustive enumeration over all $288{,}266$ unlabeled simple graphs of order $2 \le n \le 9$ establishes $|A_n| = 0 < |B_n|$ for all $2 \le n \le 8$, and $|A_9| = 1 < |B_9| = 32$ (with $|A_9^{\mathrm{conn}}| = 0 < |B_9^{\mathrm{conn}}| = 27$). The unique graph in $A_9$ is $K_{1,5} \cup K_3$.
 \end{enumerate}
 \end{theorem}
@@ -245,7 +245,7 @@ For $n = 2k+1$ with $k$ odd, since $H_1 \in \cU_k^F$ contains $F$, deleting $F$ 
 \begin{theorem}[Elementary Full-Entropy Lower Bound on $|B_n|$]\label{thm:lower-B}
 For every $n \ge 6$, let $k = \lfloor n/2 \rfloor$ and set $\eta_n = 2(k-1)$ if $n \equiv 3 \pmod 4$ and $\eta_n = 0$ otherwise.
 \begin{enumerate}
-    \item \textbf{Unconditional five-line bound:}
+    \item \textbf{Direct five-line bound:}
     \begin{equation}\label{eq:lower-B-5line}
     |B_n^{\mathrm{lab}}| \;\ge\; \frac{2^{4\binom{k}{2} - \eta_n}}{(k!)^6}, \qquad |B_n| \;\ge\; \frac{2^{4\binom{k}{2} - \eta_n}}{n!\,(k!)^6}.
     \end{equation}
@@ -273,7 +273,7 @@ Finally, for connectedness: if $n=2k$, any disconnected $(k-1)$-regular graph mu
 
 Notice that $4\binom{\lfloor n/2\rfloor}{2} = \binom{n}{2} - O(n)$, while $\ln((k!)^6) = 3n\ln n + O(n)$ and $\ln(M_k(\delta)^3) = \frac{3}{2}n\ln n + O(n\log\log n)$. Thus Theorem~\ref{thm:lower-B} achieves the full $\binom{n}{2}$ quadratic entropy exponent completely elementarily.
 
-\section{Proof of Theorem~\ref{thm:main} (Effective and Asymptotic Resolution)}
+\section{Proof of Theorem~\ref{thm:main}}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
 \textbf{Part 1 (Asymptotic dominance).} By Theorem~\ref{thm:upper-A}, $\ln|A_n| \le \ln|A_n^{\mathrm{lab}}| \le N \max_{p\in(0,1)}\bigl(h(p) - \frac{p^2}{2\sigma_p^2}\bigr) + O(n\log n)$, while Theorem~\ref{thm:lower-B} gives $\ln|B_n| \ge N\ln 2 - O(n\log n)$ (and identically for $|B_n^{\mathrm{conn}}|$). Hence
@@ -285,7 +285,7 @@ Direct evaluation of the smooth unimodal function $f(p) = \ln 2 - h(p) + \frac{p
 \medskip
 \noindent\textbf{Part 2 (Effective finite-$n$ proof for all $n \ge 148$).} We establish the inequality in two overlapping ranges: an explicit closed-form analytic bound covering \emph{every} $n \ge 260$, and direct evaluation of~\eqref{eq:upper-A-exact} and~\eqref{eq:lower-B-typ} covering $148 \le n \le 350$.
 
-For the universal analytic tail $n \ge 260$, set $\sigma^2 = \frac{1}{4}$ (pure Hoeffding) and fix $\varepsilon = \frac{1}{12}$ in~\eqref{eq:upper-A-exact}, so $(1-2\varepsilon)^2 = \frac{25}{36}$ and $1 + 2/\varepsilon = 25$. Since $(n-2)^2 = 2N - 3n + 4$ and $1 - 1/n < 1$, for every $m \in \{1,\dots,N-1\}$ we have
+For the analytic tail $n \ge 260$, set $\sigma^2 = \frac{1}{4}$ (pure Hoeffding) and fix $\varepsilon = \frac{1}{12}$ in~\eqref{eq:upper-A-exact}, so $(1-2\varepsilon)^2 = \frac{25}{36}$ and $1 + 2/\varepsilon = 25$. Since $(n-2)^2 = 2N - 3n + 4$ and $1 - 1/n < 1$, for every $m \in \{1,\dots,N-1\}$ we have
 \[
 N h(p_m) - \frac{(25/36) p_m^2 (n-2)^2}{1 - 1/n} \;\le\; N\Bigl(h(p_m) - \frac{25}{18}p_m^2\Bigr) + \frac{25}{12} n.
 \]
@@ -307,7 +307,7 @@ For the remaining finite range $148 \le n \le 350$, direct evaluation of~\eqref{
 
 \begin{table}[ht]
 \centering
-\caption{Effective thresholds $n_0$ such that the stated inequality holds unconditionally for all $n \ge n_0$ (both even and odd, general and connected).}
+\caption{Effective thresholds $n_0$ such that the stated inequality holds for all $n \ge n_0$ (both even and odd, general and connected).}
 \label{tab:thresholds}
 \begin{tabular}{@{}llcc@{}}
 \toprule
